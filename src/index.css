@@ -1,78 +1,195 @@
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-  background-color: #f4f4f4;
-}
-
-.App {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-h1 {
-  text-align: center;
-  color: #333;
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: bold;
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.btn {
-  background-color: #007bff;
-  color: white;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.btn:hover {
-  background-color: #0056b3;
-}
-
-.list-container {
-  margin-top: 30px;
-  border-top: 1px solid #eee;
-  padding-top: 20px;
-}
-
-.list-container h2 {
-  color: #555;
-}
-
-.list-container ul {
-  list-style: none;
-  padding: 0;
-}
-
-.list-container li {
-  background-color: #f9f9f9;
-  margin-bottom: 10px;
-  padding: 10px;
-  border-radius: 4px;
-  border: 1px solid #eee;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+/* =========================================
+   1. GLOBAL & RESET
+   ========================================= */
+   body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background-color: #f4f6f8;
+    margin: 0; 
+    color: #333;
+  }
+  
+  /* Container principal das páginas internas */
+  .container { 
+    padding: 20px; 
+    max-width: 1200px; 
+    margin: 0 auto; 
+  }
+  
+  /* Links gerais */
+  a { text-decoration: none; color: #354C7C; }
+  a:hover { text-decoration: underline; }
+  
+  /* =========================================
+     2. NAVBAR (MENU SUPERIOR)
+     ========================================= */
+  .navbar { 
+    background-color: #ffffff;
+    border-bottom: 1px solid #e1e4e8;
+    padding: 0 2rem; 
+    height: 64px;
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  }
+  
+  .nav-brand strong { font-size: 1.25rem; color: #2c3e50; }
+  
+  .nav-links a { 
+    color: #7f8c8d; 
+    margin-right: 25px; 
+    font-weight: 500; 
+    text-decoration: none;
+  }
+  .nav-links a:hover { color: #354C7C; text-decoration: none; }
+  
+  .nav-user { display: flex; align-items: center; gap: 15px; font-size: 0.9rem; color: #555; }
+  
+  .btn-logout {
+    background: transparent;
+    border: 1px solid #d83131;
+    color: #d83131;
+    padding: 6px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-logout:hover { background-color: #d83131; color: white; }
+  
+  /* =========================================
+     3. LOGIN E REGISTER (TELAS DE ACESSO)
+     ========================================= */
+  /* Centraliza na tela toda */
+  .login-container, .register-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #eef2f5;
+    padding: 20px;
+  }
+  
+  .login-card, .register-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 400px; /* Register pode ser um pouco maior se quiser */
+    text-align: center;
+  }
+  
+  .login-card h2, .register-card h2 { margin-bottom: 0.5rem; color: #2c3e50; }
+  .login-card p, .register-card p { color: #7f8c8d; margin-bottom: 2rem; margin-top: 0; }
+  
+  .form-group { margin-bottom: 1.2rem; text-align: left; }
+  .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #34495e; font-size: 0.9rem; }
+  
+  /* Inputs de Login/Register */
+  .login-card input, .register-card input {
+    width: 100%; padding: 12px; border: 1px solid #dfe6e9; border-radius: 6px; box-sizing: border-box;
+  }
+  
+  .btn-login, .btn-register {
+    width: 100%;
+    padding: 12px;
+    background-color: #354C7C;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-register { background-color: #419873; }
+  .btn-login:disabled, .btn-register:disabled { background-color: #bdc3c7; }
+  
+  .alert-error {
+    background-color: #fee2e2; color: #c0392b; padding: 10px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #fecaca;
+  }
+  
+  /* =========================================
+     4. ELEMENTOS INTERNOS (Orçamentos, Serviços)
+     ========================================= */
+  
+  /* Formulários em linha (Ex: Criar Serviço) */
+  .form-row { 
+    display: flex; gap: 15px; background: white; padding: 20px; 
+    border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+    margin-bottom: 25px; align-items: flex-end; flex-wrap: wrap; 
+  }
+  
+  /* Inputs Gerais do Sistema */
+  input, select { 
+    padding: 10px 12px; border: 1px solid #dfe6e9; border-radius: 6px; 
+    flex: 1; outline: none; font-size: 1rem;
+  }
+  input:focus, select:focus { border-color: #354C7C; }
+  
+  /* Botões Gerais */
+  button { 
+    padding: 10px 20px; background-color: #354C7C; color: white; 
+    border: none; border-radius: 6px; cursor: pointer; font-weight: 500; 
+  }
+  button:hover { opacity: 0.9; }
+  
+  .btn-delete { background-color: #d83131; }
+  .btn-delete-sm { background-color: #d83131; padding: 5px 10px; font-size: 0.8rem; }
+  .btn-success { background-color: #419873; }
+  .btn-danger { background-color: #c0392b; }
+  
+  /* Listas (Ex: Lista de Serviços) */
+  .list-group { list-style: none; padding: 0; }
+  .list-item { 
+    background: white; border: 1px solid #eee; border-radius: 6px; 
+    margin-bottom: 10px; padding: 15px; display: flex; 
+    justify-content: space-between; align-items: center; 
+  }
+  
+  /* Grid de Cards (Ex: Lista de Orçamentos) */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  
+  .card { 
+    background: white; padding: 24px; border-radius: 8px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #f1f1f1; 
+  }
+  .card h3 { margin-top: 0; color: #2c3e50; }
+  
+  /* Detalhes do Orçamento */
+  .header-detail { 
+    display: flex; justify-content: space-between; align-items: flex-start; 
+    background: white; padding: 24px; border-radius: 8px; margin-bottom: 24px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+  }
+  .total-box { 
+    font-size: 28px; font-weight: 800; color: #419873; 
+    background: #e8f8f5; padding: 10px 20px; border-radius: 8px; 
+  }
+  
+  .content-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .card-form { 
+    flex: 1; min-width: 300px; background: white; padding: 24px; 
+    border-radius: 8px; height: fit-content; box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+  }
+  .card-form label { display: block; margin: 15px 0 5px; font-weight: 600; color: #7f8c8d; }
+  
+  /* Tabelas */
+  .table-responsive { 
+    flex: 2; min-width: 400px; background: white; padding: 0; 
+    border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th { background-color: #f8f9fa; color: #2c3e50; font-weight: 600; padding: 15px; text-align: left;}
+  td { padding: 15px; border-bottom: 1px solid #eee; color: #555; }
+  
+  .status-actions { display: flex; gap: 12px; margin-bottom: 20px; }
+  
+  /* Badges de Status */
+  .status-DRAFT { color: #f39c12; font-weight: bold; background: #fef5e7; padding: 4px 8px; border-radius: 4px; }
+  .status-SENT { color: #354C7C; font-weight: bold; background: #eaf2f8; padding: 4px 8px; border-radius: 4px; }
+  .status-APPROVED { color: #419873; font-weight: bold; background: #e8f8f5; padding: 4px 8px; border-radius: 4px; }
+  .status-REJECTED { color: #c0392b; font-weight: bold; background: #f9ebea; padding: 4px 8px; border-radius: 4px; }
+  
+  .back-link { display: inline-block; margin-bottom: 20px; font-weight: 600; }
+  .loading-screen { display: flex; height: 100vh; justify-content: center; align-items: center; color: #7f8c8d; }

@@ -1,71 +1,164 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import { getBudgets, createBudget, deleteBudget } from '../services/budgetService';
 import { getClients } from '../services/clientService';
 
-function BudgetList() {
-  const [budgets, setBudgets] = useState([]);
-  const [clients, setClients] = useState([]);
-  const [newBudget, setNewBudget] = useState({ title: '', clientId: '' });
+export default function BudgetList() {
+  const { user } = useAuth();
 
-  useEffect(() => { loadData(); }, []);
+  const [budgets, setBudgets] = useState([]);
+  const [clients, setClients] = useState([]); 
+  
+  const [newBudgetTitle, setNewBudgetTitle] = useState('');
+  const [selectedClientId, setSelectedClientId] = useState('');
+  const [validUntil, setValidUntil] = useState('');
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   const loadData = async () => {
-    const [bRes, cRes] = await Promise.all([getBudgets(), getClients()]);
-    setBudgets(bRes.data);
-    setClients(cRes.data);
+    try {
+      const [budgetsData, clientsData] = await Promise.all([
+        getBudgets(),
+        getClients()
+      ]);
+
+      const safeBudgets = (budgetsData.data || budgetsData || []);
+      const safeClients = (clientsData.data || clientsData || []);
+
+      setBudgets(Array.isArray(safeBudgets) ? safeBudgets : []);
+      setClients(Array.isArray(safeClients) ? safeClients : []);
+
+    } catch (error) {
+      console.error("Erro ao carregar dados", error);
+      setBudgets([]);
+      setClients([]);
+    }
   };
 
-  const handleCreate = async (e) => {
-    e.preventDefault();
+  const handleCreate = async () => {
+    if (!selectedClientId) return alert("Selecione um cliente!");
+    if (!newBudgetTitle) return alert("Digite um título!");
+    if (!user || !user.id) return alert("Erro: Usuário não identificado. Faça login novamente.");
+
     try {
-      // OBS: createdById é obrigatório no seu schema.
-      // Como não temos login, estou colocando ID 1 fixo (verifique se o User ID 1 existe no banco)
       await createBudget({
-        title: newBudget.title,
-        clientId: Number(newBudget.clientId),
-        createdById: 1, 
-        validUntil: new Date(new Date().setDate(new Date().getDate() + 15)) // +15 dias
+        title: newBudgetTitle,
+        clientId: Number(selectedClientId),
+        createdById: Number(user.id),
+        validUntil: validUntil ? new Date(validUntil) : null
       });
-      setNewBudget({ title: '', clientId: '' });
-      loadData();
-    } catch (error) { alert('Erro: Verifique se existe um Usuário com ID 1 no banco.'); }
+      
+      loadData(); 
+      setNewBudgetTitle('');
+      setSelectedClientId('');
+      setValidUntil('');
+      alert("Orçamento criado com sucesso!");
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao criar orçamento.");
+    }
   };
 
   const handleDelete = async (id) => {
-    if(confirm("Excluir orçamento?")) {
+    if(!confirm("Tem certeza que deseja excluir este orçamento permanentemente?")) return;
+
+    try {
       await deleteBudget(id);
-      loadData();
+      loadData(); 
+    } catch (error) {
+      alert("Erro ao excluir. Verifique se existem itens vinculados.");
     }
+  };
+
+  // Função auxiliar para achar o nome do cliente
+  const getClientName = (budget) => {
+    // 1. Tenta pegar direto (se o backend mandar)
+    if (budget.client?.name) return budget.client.name;
+    
+    // 2. Se não, procura na lista de clientes usando o ID
+    const found = clients.find(c => c.id === budget.clientId);
+    return found ? found.name : 'Desconhecido';
   };
 
   return (
     <div className="container">
-      <h2>Orçamentos</h2>
-      <form onSubmit={handleCreate} className="form-row">
-        <input placeholder="Título do Orçamento" value={newBudget.title} onChange={e => setNewBudget({...newBudget, title: e.target.value})} required />
-        <select value={newBudget.clientId} onChange={e => setNewBudget({...newBudget, clientId: e.target.value})} required>
-          <option value="">Selecione o Cliente</option>
-          {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h2>Orçamentos</h2>
+        <span style={{color: '#666'}}>Total: {budgets?.length || 0}</span>
+      </div>
+
+      <div className="form-row">
+        <input 
+          placeholder="Título do Orçamento" 
+          value={newBudgetTitle}
+          onChange={e => setNewBudgetTitle(e.target.value)}
+        />
+        
+        <select 
+            value={selectedClientId} 
+            onChange={e => setSelectedClientId(e.target.value)}
+        >
+            <option value="">Selecione o Cliente...</option>
+            {clients?.map(client => (
+                <option key={client.id} value={client.id}>
+                    {client.name}
+                </option>
+            ))}
         </select>
-        <button type="submit">Criar Novo</button>
-      </form>
+
+        {/* --- ALTERAÇÃO AQUI: INPUT DE DATA COM PLACEHOLDER --- */}
+        <input 
+            placeholder="Data validade"
+            // Se tiver valor, é 'date', se estiver vazio, é 'text' (para mostrar o placeholder)
+            type={validUntil ? "date" : "text"} 
+            
+            // Quando clica, vira data para abrir o calendário
+            onFocus={(e) => (e.target.type = "date")}
+            
+            // Quando sai, se não escolheu nada, volta a ser texto
+            onBlur={(e) => {
+                if (!validUntil) e.target.type = "text";
+            }}
+            
+            value={validUntil}
+            onChange={e => setValidUntil(e.target.value)}
+        />
+        {/* ----------------------------------------------------- */}
+        
+        <button onClick={handleCreate} className="btn-success">Criar Novo</button>
+      </div>
 
       <div className="grid">
-        {budgets.map(b => (
-          <div key={b.id} className="card">
-            <h3>{b.title}</h3>
-            <p>Status: <b>{b.status}</b></p>
-            <p>Total: <b>R$ {b.totalAmount.toFixed(2)}</b></p>
-            <div className="actions">
-              <Link to={`/budgets/${b.id}`}><button>Gerenciar Itens</button></Link>
-              <button onClick={() => handleDelete(b.id)} className="btn-delete">Remover</button>
-            </div>
-          </div>
+        {(!budgets || budgets.length === 0) && <p>Nenhum orçamento encontrado.</p>}
+
+        {budgets?.map(b => (
+             <div key={b.id} className="card">
+                <h3>{b.title}</h3>
+                
+                <p>Cliente: <strong>{getClientName(b)}</strong></p>
+
+                <p>Status: <span className={`status-${b.status}`}>{b.status}</span></p>
+                <p>Total: R$ {b.totalAmount ? Number(b.totalAmount).toFixed(2) : '0.00'}</p>
+                
+                <div style={{marginTop: 15, display: 'flex', gap: 10, flexWrap: 'wrap'}}>
+                    <Link to={`/budgets/${b.id}`}>
+                        <button>Gerenciar Itens</button>
+                    </Link>
+
+                    <button 
+                      onClick={() => handleDelete(b.id)} 
+                      className="btn-delete"
+                      style={{marginLeft: 'auto'}} 
+                    >
+                      Excluir
+                    </button>
+                </div>
+             </div>
         ))}
       </div>
     </div>
   );
 }
-
-export default BudgetList;

@@ -1,0 +1,46 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #eef2f5;
+}
+
+.login-card {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.login-card h2 { margin-bottom: 0.5rem; color: #2c3e50; }
+.login-card p { color: #7f8c8d; margin-bottom: 2rem; margin-top: 0; }
+
+.login-card .form-group { margin-bottom: 1.5rem; text-align: left; }
+.login-card label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #34495e; }
+.login-card input { width: 100%; padding: 12px; border: 1px solid #dfe6e9; border-radius: 6px; box-sizing: border-box; }
+.login-card input:focus { border-color: #0a4973; outline: none; }
+
+.btn-login {
+  width: 100%;
+  padding: 12px;
+  background-color: #0a4973;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.btn-login:disabled { background-color: #bdc3c7; cursor: wait; }
+
+.alert-error {
+  background-color: #fee2e2;
+  color: #ab1100;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  border: 1px solid #9c1515;
+}
